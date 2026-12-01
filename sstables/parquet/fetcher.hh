@@ -227,6 +227,12 @@ class fetcher {
         using type = uint64_t;
         const type& operator()(const io_request& r) const noexcept { return r.offset; }
     };
+    // A multiset, because requests may share an offset. A request whose
+    // read failed or came short is not reused, so its replacement may start
+    // at the same block while a page still holds the old one. And a range
+    // looks for a request to reuse only at its first and last block, so a
+    // request for its middle may start where an older one does.
+    // reusable_request() finds the newest of them.
     using live_request_set = boost::intrusive::multiset<io_request,
             boost::intrusive::key_of_value<io_request_offset>,
             boost::intrusive::constant_time_size<false>>;
@@ -291,10 +297,11 @@ class fetcher {
     uint64_t _range_begin = 0;
     uint64_t _range_end = 0;
 
-    // The requests that exist, by offset. They do not own the requests. A
-    // new range reuses a request that holds its first or last block, so
-    // that the block is not read twice, for example at the boundary between
-    // two refills of a scan's window.
+    // The requests of this reader that exist, by offset. They do not own
+    // the requests. A new range reuses a request that holds its first or
+    // last block, so that the block is not read twice, for example at the
+    // boundary between two refills of a scan's window. Readers do not share
+    // requests: the buffer of a request is charged to its reader's permit.
     live_request_set _live_requests;
     std::map<page_key, pending_page> _pending;
     uint64_t _pending_bytes = 0;
