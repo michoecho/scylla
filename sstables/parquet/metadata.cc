@@ -8,7 +8,9 @@
 
 #include "sstables/parquet/metadata.hh"
 
+#include <concepts>
 #include <limits>
+#include <type_traits>
 
 #include <seastar/core/on_internal_error.hh>
 #include <seastar/core/thread.hh>
@@ -235,11 +237,16 @@ void write_row_group(encoder& e, const row_group& rg, const utils::chunked_vecto
     e.end_struct();
 }
 
+// Returns row group `i` of a footer, by value or by reference.
+template <typename F>
+concept row_group_getter = std::invocable<F&, size_t>
+        && std::same_as<std::remove_cvref_t<std::invoke_result_t<F&, size_t>>, row_group>;
+
 // Serializes the footer into `buf`, with the row groups that
 // `row_group_at(i)` returns for i from 0 to `row_group_count` - 1. It ignores
 // `md.row_groups`. Calls `flush(buf)` at points where the caller may move the
 // buffered bytes elsewhere and clear `buf`.
-template <typename RowGroupAt, typename Flush>
+template <row_group_getter RowGroupAt, std::invocable<bytes_ostream&> Flush>
 void serialize_file_metadata(const file_metadata& md, size_t row_group_count, RowGroupAt&& row_group_at, bytes_ostream& buf, Flush&& flush) {
     const auto paths = leaf_paths(md.schema);
     encoder e(buf);
@@ -327,7 +334,7 @@ bytes_ostream serialize_file_metadata(const file_metadata& md) {
     return out;
 }
 
-template <typename RowGroupAt>
+template <row_group_getter RowGroupAt>
 static footer_info write_file_metadata(const file_metadata& md, size_t row_group_count, RowGroupAt&& row_group_at, sstables::file_writer& out) {
     footer_info info{.size = 0, .crc32 = crc32_utils::init_checksum()};
     auto write_out = [&] (bytes_ostream& buf) {
