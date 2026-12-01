@@ -160,12 +160,13 @@ struct schema_element {
 };
 
 /// The largest key or value of key-value metadata that the reader keeps.
-/// A key or a value is one contiguous sstring, so this bounds the
-/// allocation. A larger key is malformed. A larger value is skipped: the
+/// A key or a value is one contiguous sstring, which allocates its size
+/// plus a terminating NUL, so this keeps the allocation within 128 KiB.
+/// A larger key is malformed. A larger value is skipped: the
 /// parser keeps its key without a value, and allocates nothing for it. The
 /// writer rejects both. Data larger than this, such as a trained zstd
 /// dictionary, must be split over several keys.
-inline constexpr uint32_t max_key_value_size = 128 << 10;
+inline constexpr uint32_t max_key_value_size = (128 << 10) - 1;
 
 struct key_value {
     sstring key;
