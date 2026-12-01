@@ -426,7 +426,7 @@ The writer writes `scylla.layout` as the first key-value entry. The reader
 rejects a file where `scylla.layout` is missing or has another value. The
 reader ignores other keys.
 
-A key or a value has at most 128 KiB. The writer rejects a larger one. The
+A key or a value has at most 128 KiB - 1 bytes. The writer rejects a larger one. The
 reader rejects a file with a larger key, and skips a larger value without
 allocating memory for it: it keeps the key without a value. A trained
 dictionary that is larger once encoded must be split over several keys
