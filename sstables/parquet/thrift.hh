@@ -19,6 +19,7 @@
 // Apache Thrift repository.
 
 #include <array>
+#include <concepts>
 #include <cstdint>
 #include <initializer_list>
 #include <optional>
@@ -257,7 +258,7 @@ public:
     /// A boolean element type is always reported as type::bool_true.
     list_header read_list_header(const field_header& f, type element_type);
     /// Reads a struct field. See read_struct().
-    template <typename OnField>
+    template <std::invocable<const field_header&> OnField>
     void read_struct(const field_header& f, OnField&& on_field) {
         expect(f, type::struct_);
         read_struct(std::forward<OnField>(on_field));
@@ -276,7 +277,7 @@ public:
     /// Reads a struct. Calls `on_field(const field_header&)` for each field.
     /// The callback must consume the field's value, with skip() if it does
     /// not know the field.
-    template <typename OnField>
+    template <std::invocable<const field_header&> OnField>
     void read_struct(OnField&& on_field) {
         nesting_guard guard(*this);
         int16_t last_id = 0;
