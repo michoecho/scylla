@@ -8,6 +8,7 @@
 
 #include "sstables/parquet/bit_util.hh"
 
+#include <concepts>
 #include <limits>
 
 #include <seastar/core/format.hh>
@@ -62,7 +63,7 @@ static uint64_t low_mask(unsigned bit_width) noexcept {
     return bit_width == 64 ? ~uint64_t(0) : (uint64_t(1) << bit_width) - 1;
 }
 
-template <typename T>
+template <std::unsigned_integral T>
 static void do_pack8(const T* in, unsigned bit_width, uint8_t* out) noexcept {
     if (bit_width == 0) {
         return;
@@ -84,7 +85,7 @@ static void do_pack8(const T* in, unsigned bit_width, uint8_t* out) noexcept {
     std::memcpy(out, buf, bit_width);
 }
 
-template <typename T>
+template <std::unsigned_integral T>
 static void do_unpack8_padded(const uint8_t* in, unsigned bit_width, T* out) noexcept {
     if (bit_width == 0) {
         std::fill_n(out, 8, T(0));
@@ -125,7 +126,7 @@ static void do_unpack8_padded(const uint8_t* in, unsigned bit_width, T* out) noe
     }
 }
 
-template <typename T>
+template <std::unsigned_integral T>
 static void do_unpack8(const uint8_t* in, unsigned bit_width, T* out) noexcept {
     uint8_t buf[pack_scratch_size] = {};
     std::memcpy(buf, in, bit_width);
