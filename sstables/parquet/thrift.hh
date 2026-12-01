@@ -177,8 +177,9 @@ public:
     /// of skip(). Parquet nests at most about six levels.
     static constexpr unsigned max_depth = 32;
     /// The longest string that read_string() reads. A string is one
-    /// contiguous allocation, so this bounds it. A longer one is malformed.
-    static constexpr uint32_t max_string_size = 128 << 10;
+    /// contiguous allocation of its size plus a terminating NUL, so this
+    /// keeps the allocation within 128 KiB. A longer one is malformed.
+    static constexpr uint32_t max_string_size = (128 << 10) - 1;
 private:
     const char* _pos;
     const char* _end;
