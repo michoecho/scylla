@@ -279,7 +279,7 @@
 // any value other than the one it knows ("1" for this layout). Keys under
 // `scylla.zstd_dictionary` are reserved for trained compression
 // dictionaries. A key or a value has at most
-// max_key_value_size bytes (128 KiB, metadata.hh), so a dictionary that is
+// max_key_value_size bytes (128 KiB - 1, metadata.hh), so a dictionary that is
 // larger once encoded must be split over several keys under the prefix.
 
 #include <cstdint>
