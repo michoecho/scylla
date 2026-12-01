@@ -382,9 +382,19 @@ static uint64_t fixed_element_size(type t) noexcept {
         return 8;
     case type::uuid:
         return 16;
-    default:
+    case type::stop:
+    case type::i16:
+    case type::i32:
+    case type::i64:
+    case type::binary:
+    case type::list:
+    case type::set:
+    case type::map:
+    case type::struct_:
         return 0;
     }
+    // Not reached: element_type() rejects a value that is not a type.
+    return 0;
 }
 
 // A preemption point between the elements of a list, a map, or a struct
